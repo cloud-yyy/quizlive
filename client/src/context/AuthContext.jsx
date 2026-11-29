@@ -1,9 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { authApi, refreshSession, setAccessToken, setAuthLostHandler } from '../api/client'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -23,9 +25,10 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const data = await authApi.login({ email, password })
     setAccessToken(data.accessToken)
+    queryClient.clear()
     setUser(data.user)
     return data.user
-  }, [])
+  }, [queryClient])
 
   const register = useCallback(
     async (email, password, nickname) => {
@@ -40,9 +43,10 @@ export function AuthProvider({ children }) {
       await authApi.logout()
     } finally {
       setAccessToken(null)
+      queryClient.clear()
       setUser(null)
     }
-  }, [])
+  }, [queryClient])
 
   const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

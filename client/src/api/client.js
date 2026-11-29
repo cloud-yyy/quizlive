@@ -80,6 +80,17 @@ export const authApi = {
 
 export const quizApi = {
   list: (params) => http.get('/quizzes', { params }).then((r) => r.data),
+  get: (id) => http.get(`/quizzes/${id}`).then((r) => r.data.quiz),
+  create: (body) => http.post('/quizzes', body).then((r) => r.data.quiz),
+  update: (id, body) => http.put(`/quizzes/${id}`, body).then((r) => r.data.quiz),
+  remove: (id) => http.delete(`/quizzes/${id}`),
+  questions: (id) => http.get(`/quizzes/${id}/questions`).then((r) => r.data.items),
   stats: () => http.get('/quizzes/stats').then((r) => r.data),
   categories: () => http.get('/quizzes/categories').then((r) => r.data.items),
+}
+
+export const questionApi = {
+  create: (quizId, body) => http.post(`/quizzes/${quizId}/questions`, body).then((r) => r.data.question),
+  update: (id, body) => http.put(`/questions/${id}`, body).then((r) => r.data.question),
+  remove: (id) => http.delete(`/questions/${id}`),
 }

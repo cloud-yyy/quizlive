@@ -38,7 +38,7 @@ cd client && npm install && npm run dev   # http://localhost:5173, API прок�
 ## E2E-тесты (Playwright, Chrome)
 
 ```bash
-RATE_LIMIT_AUTH_MAX=5000 RATE_LIMIT_MAX=100000 docker compose up -d --build   # лимиты подняты, чтобы тесты не упирались в rate limiting
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build   # лимиты подняты, чтобы тесты не упирались в rate limiting
 cd e2e && npm install && npx playwright test
 ```
 

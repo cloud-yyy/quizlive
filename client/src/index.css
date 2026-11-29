@@ -94,3 +94,31 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   .hero h1 { font-size: 1.8rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
+
+/* ---- lists, filters, detail, editor ---- */
+.plain-link { color: inherit; text-decoration: none; }
+.plain-link:hover { color: var(--primary); }
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.page-head h1, .page-head h2 { margin-bottom: .4rem; }
+.actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: .6rem; margin-bottom: 1.25rem; align-items: center; }
+.check { display: flex !important; align-items: center; gap: .5rem; font-weight: 600; white-space: nowrap; }
+.check input { width: auto; }
+.is-fetching { opacity: .6; transition: opacity .15s; }
+.chip-status { background: #e8eaf2; color: #444a66; }
+.pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1.5rem; }
+.lead { font-size: 1.1rem; }
+.section-title { margin-top: 1.5rem; }
+.questions { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
+.question-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.options { list-style: none; padding: 0; margin: 0; display: grid; gap: .25rem; }
+.options li { padding: .25rem .5rem; border-radius: 8px; }
+.options li.correct { background: #e1f6ec; color: #17794f; font-weight: 600; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; }
+.form-ok { color: var(--success); margin: 0; font-weight: 600; }
+.options-editor { border: 1.5px dashed var(--border); border-radius: 10px; padding: .75rem; display: grid; gap: .5rem; }
+.options-editor legend { font-weight: 600; font-size: .9rem; padding: 0 .4rem; }
+.option-row { display: flex; gap: .5rem; align-items: center; }
+.option-row input[type='radio'], .option-row input[type='checkbox'] { width: 20px; height: 20px; flex: none; }
+.question-form { margin-bottom: 1rem; }
+@media (max-width: 800px) { .filters { grid-template-columns: 1fr 1fr; } .filters input[type='search'] { grid-column: 1 / -1; } }

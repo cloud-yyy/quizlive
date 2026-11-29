@@ -2,7 +2,7 @@ const { defineConfig, devices } = require('@playwright/test');
 
 /**
  * End-to-end tests run against the full docker-compose stack:
- *   RATE_LIMIT_AUTH_MAX=5000 RATE_LIMIT_MAX=100000 docker compose up -d --build
+ *   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
  * Uses the locally installed Google Chrome (no browser download needed).
  */
 module.exports = defineConfig({
