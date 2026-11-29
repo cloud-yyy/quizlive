@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { ErrorState, Spinner } from '../components/Feedback'
@@ -21,11 +21,13 @@ export default function QuizEditor() {
   const [editing, setEditing] = useState(null) // null | 'new' | question id
   const [qError, setQError] = useState('')
 
-  useEffect(() => {
-    if (quiz) {
-      setForm({ title: quiz.title, description: quiz.description, category: quiz.category, difficulty: quiz.difficulty, isPublic: quiz.isPublic })
-    }
-  }, [quiz])
+  // Copy the loaded quiz into the form whenever a new version arrives from the server
+  // (state adjusted during render instead of an effect: no extra render pass).
+  const [syncedQuiz, setSyncedQuiz] = useState(null)
+  if (quiz && quiz !== syncedQuiz) {
+    setSyncedQuiz(quiz)
+    setForm({ title: quiz.title, description: quiz.description, category: quiz.category, difficulty: quiz.difficulty, isPublic: quiz.isPublic })
+  }
 
   if (!isNew && isPending) return <Spinner />
   if (!isNew && isError) return <ErrorState message={errorMessage(error)} onRetry={refetch} />

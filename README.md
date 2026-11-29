@@ -4,6 +4,8 @@
 
 Ветка `ipr22` — ИПР №2 «Деплой и мониторинг приложения»: CI/CD на GitHub Actions, автодеплой на собственный VPS (Docker Compose, nginx, HTTPS), мониторинг uptime (Uptime Kuma), сбор логов (Grafana Loki), сбор ошибок (GlitchTip), эндпоинты `/health` и `/metrics`, страница метрик, уведомления в Telegram.
 
+Ветка `kr22` — контрольная работа №2 «Интеграция и оптимизация»: React-клиент (Vite) к REST API из КР №1 — библиотека квизов с поиском и фильтрами, страница квиза, форма создания и редактирования с редактором вопросов; React Router, состояния загрузки, ошибки и пустого списка. Оптимизации: debounce поиска, разделение бандла по маршрутам (`React.lazy` + `Suspense`), кэширование запросов (TanStack Query), оптимистичное удаление вопроса — см. `docs/OPTIMIZATIONS.md`. Работающее приложение: https://quizlive.cloudyyy.tech.
+
 ## Запуск (Docker)
 
 ```bash
@@ -55,11 +57,12 @@ cd e2e && npm install && npx playwright test
 | CI/CD (GitHub Actions) | https://github.com/cloud-yyy/quizlive/actions |
 | Уведомления | Telegram-бот «monitoring»: сборка (GitHub Actions) и падение сервера (Uptime Kuma) |
 
-Деплой — автоматически при push в `main` или `ipr22`. Устройство сервера, первичная настройка и секреты — `docs/DEPLOY_AND_MONITORING.md`. Продакшен-стек локально: `cp deploy/.env.prod.example .env`, заполнить, `docker compose -f docker-compose.prod.yml up -d --build`.
+Деплой — автоматически при push в `main`, `ipr22` или `kr22`. Устройство сервера, первичная настройка и секреты — `docs/DEPLOY_AND_MONITORING.md`. Продакшен-стек локально: `cp deploy/.env.prod.example .env`, заполнить, `docker compose -f docker-compose.prod.yml up -d --build`.
 
 ## Документация
 
 - `docs/API.md` — описание эндпоинтов и мер безопасности
+- `docs/OPTIMIZATIONS.md` — оптимизации клиента (КР №2) и как их проверить
 - `docs/DEPLOY_AND_MONITORING.md` — CI/CD, деплой на VPS, мониторинг, GlitchTip, Loki, Telegram
 - `docs/postman/quizlive.postman_collection.json` — коллекция Postman (`node docs/postman/build-collection.js` пересобирает)
 

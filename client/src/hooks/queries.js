@@ -38,6 +38,20 @@ export function useQuizMutations() {
     remove: useMutation({ mutationFn: quizApi.remove, onSuccess: refresh }),
     addQuestion: useMutation({ mutationFn: ({ quizId, body }) => questionApi.create(quizId, body), onSuccess: refresh }),
     updateQuestion: useMutation({ mutationFn: ({ id, body }) => questionApi.update(id, body), onSuccess: refresh }),
-    removeQuestion: useMutation({ mutationFn: questionApi.remove, onSuccess: refresh }),
+    // Optimization: optimistic update — the question disappears from the editor at once,
+    // without waiting for the server; on error the cached quiz is restored.
+    removeQuestion: useMutation({
+      mutationFn: questionApi.remove,
+      onMutate: async (questionId) => {
+        await qc.cancelQueries({ queryKey: ['quiz'] })
+        const snapshot = qc.getQueriesData({ queryKey: ['quiz'] })
+        qc.setQueriesData({ queryKey: ['quiz'] }, (quiz) =>
+          quiz?.questions ? { ...quiz, questions: quiz.questions.filter((q) => q.id !== questionId) } : quiz,
+        )
+        return { snapshot }
+      },
+      onError: (_err, _id, ctx) => ctx?.snapshot.forEach(([key, data]) => qc.setQueryData(key, data)),
+      onSettled: refresh,
+    }),
   }
 }
