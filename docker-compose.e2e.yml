@@ -1,0 +1,7 @@
+# Override for end-to-end tests: raises the rate limits so a burst of automated logins is not throttled.
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+services:
+  server:
+    environment:
+      RATE_LIMIT_MAX: "100000"
+      RATE_LIMIT_AUTH_MAX: "5000"

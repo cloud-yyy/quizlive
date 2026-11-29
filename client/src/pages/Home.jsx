@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { quizApi } from '../api/client'
 
 export default function Home() {
-  const [stats, setStats] = useState(null)
-  useEffect(() => {
-    quizApi.stats().then(setStats).catch(() => {})
-  }, [])
+  const { data: stats } = useQuery({ queryKey: ['stats'], queryFn: quizApi.stats, staleTime: 60_000 })
 
   return (
     <>
