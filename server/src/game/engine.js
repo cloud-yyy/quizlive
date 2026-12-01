@@ -8,7 +8,7 @@ const { AppError, notFound } = require('../utils/AppError');
 const { scoreAnswer, isCorrectSelection, rankPlayers } = require('./scoring');
 const { User } = require('../models');
 
-const NICK_RE = /^[\p{L}\p{N} _.\-]{2,20}$/u;
+const NICK_RE = /^[\p{L}\p{N} _.-]{2,20}$/u;
 const GRACE_MS = 400; // network latency tolerance when validating late answers
 const IDLE_CLEANUP_MS = 3 * 60 * 60 * 1000;
 

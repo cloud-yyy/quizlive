@@ -65,7 +65,6 @@ const securityLogger = build('security');
 function persist(entry) {
   try {
     // Lazy require: models depend on the logger indirectly.
-    // eslint-disable-next-line global-require
     const { SecurityLog } = require('../models');
     const { event, ip, userAgent, method, path: urlPath, userId, ...rest } = entry;
     SecurityLog.create({

@@ -29,7 +29,7 @@ async function buildResults(game) {
   const questions = game.snapshot.map((q, i) => {
     const answers = players.flatMap((p) => p.answers.filter((a) => a.questionId === q.id));
     const correct = answers.filter((a) => a.isCorrect).length;
-    const times = answers.map((a) => a.timeMs).filter((t) => t != null);
+    const times = answers.map((a) => a.timeMs).filter((t) => t !== null && t !== undefined);
     return {
       id: q.id,
       position: i + 1,
@@ -55,7 +55,7 @@ async function results(req, res) {
 
 // Spreadsheet formula injection guard: cells that start with = + - @ are prefixed with an apostrophe.
 const csvCell = (v) => {
-  let s = v == null ? '' : String(v);
+  let s = v === null || v === undefined ? '' : String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
@@ -67,7 +67,7 @@ async function exportCsv(req, res) {
   const lines = [header, ...data.leaderboard.map((p) => [p.rank, p.nickname, p.score, p.correct, p.answered, data.game.questionCount])];
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Content-Disposition', `attachment; filename="quizlive-game-${game.id}.csv"`);
-  res.send(`﻿${lines.map((l) => l.map(csvCell).join(',')).join('\r\n')}\r\n`);
+  res.send(`\uFEFF${lines.map((l) => l.map(csvCell).join(',')).join('\r\n')}\r\n`);
 }
 
 /** Games the user hosted or played (most recent first) + totals. */

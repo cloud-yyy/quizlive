@@ -1,5 +1,5 @@
 const request = require('supertest');
-const { app, resetDb, sequelize, createUser, login } = require('./helpers');
+const { app, resetDb, sequelize } = require('./helpers');
 const { startServer, stopServer, Client, publishedQuiz, createGame, actor } = require('./gameHelpers');
 const { Game, Player, PlayerAnswer } = require('../src/models');
 
