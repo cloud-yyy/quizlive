@@ -62,6 +62,29 @@ Types: `single` (exactly 1 correct), `multiple` (≥ 1 correct), `truefalse` (2 
 
 Interactive documentation: **Swagger UI at `/docs`**, raw spec at `/openapi.json`.
 
+## Games and analytics (курсовой проект)
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/games` | user | `{ quizId }` → `201 { game: { id, pin, status, quizId, quizTitle } }`. Allowed for published public quizzes and your own quizzes; the quiz needs ≥ 1 question. |
+| GET | `/games/pin/:pin` | public | `{ pin, status, quizTitle, playerCount }` of an active game (`404` otherwise). |
+| GET | `/games/:id/results` | host / admin | Leaderboard + per-question statistics (% correct, average time). |
+| GET | `/games/:id/export.csv` | host / admin | CSV export (formula-injection safe). |
+| GET | `/me/history` | user | Games I hosted / played with totals (played, wins, best score, hosted). |
+
+The live game itself runs over Socket.IO — see [REALTIME.md](REALTIME.md).
+
+## Administration
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/admin/security-log?page=&limit=&event=` | moderator+ | Persistent log of suspicious events (failed logins, lockouts, forbidden access, mass-assignment attempts, token reuse, …). |
+| GET | `/admin/security-events` | moderator+ | Distinct event types for filtering. |
+
+## System
+
+`GET /health` (API + DB), `GET /metrics` (uptime, memory, request counters), `GET /status` (HTML dashboard), `GET /debug/error` (admin only; raises a test error for Sentry).
+
 ## Security measures (assignment “ИПР 1”)
 
 Mandatory: Helmet, global rate limiting, input validation (Joi) on every endpoint, ORM (parameterised SQL), logging of suspicious actions (`logs/security.log`), role guard.

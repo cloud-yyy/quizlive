@@ -13,6 +13,11 @@ export default function Layout() {
         </Link>
         <nav className="nav" aria-label="Основная навигация">
           <NavLink to="/quizzes">Библиотека</NavLink>
+          <NavLink to="/join">Войти по PIN</NavLink>
+          {user && <NavLink to="/profile">Профиль</NavLink>}
+          {user && (user.role === 'admin' || user.role === 'moderator') && (
+            <NavLink to="/admin">{user.role === 'admin' ? 'Админка' : 'Модерация'}</NavLink>
+          )}
         </nav>
         <div className="topbar-right">
           {user ? (

@@ -18,9 +18,18 @@ module.exports = {
       'REST API of the QuizLive platform (real-time quizzes). Access token: `Authorization: Bearer <token>`; the refresh token is stored in an httpOnly cookie.',
   },
   servers: [{ url: '/', description: 'Current host' }],
-  tags: [{ name: 'Auth' }, { name: 'Users' }, { name: 'Quizzes' }, { name: 'Questions' }, { name: 'System' }],
+  tags: [{ name: 'Auth' }, { name: 'Users' }, { name: 'Quizzes' }, { name: 'Questions' }, { name: 'Games' }, { name: 'Admin' }, { name: 'System' }],
   paths: {
     '/health': { get: { tags: ['System'], summary: 'Liveness probe', responses: { 200: { description: 'OK' } } } },
+    '/metrics': { get: { tags: ['System'], summary: 'Runtime metrics: uptime, memory, request counters', responses: { 200: { description: 'Metrics' } } } },
+    '/status': { get: { tags: ['System'], summary: 'HTML dashboard rendering /health and /metrics', responses: { 200: { description: 'HTML page' } } } },
+    '/games': { post: { tags: ['Games'], summary: 'Create a game room (PIN) for a published quiz; the caller becomes the host', description: 'After creating, the host connects over Socket.IO (`host:join`), players join with the PIN. See docs/REALTIME.md.', security: sec, requestBody: { required: true, ...json({ type: 'object', required: ['quizId'], properties: { quizId: { type: 'integer' } } }) }, responses: { 201: { description: 'Game created', ...json({ type: 'object', properties: { game: { type: 'object', properties: { id: { type: 'integer' }, pin: { type: 'string' }, status: { type: 'string' }, quizId: { type: 'integer' }, quizTitle: { type: 'string' } } } } }) }, 400: err('Quiz has no questions'), 401: err('Unauthorized'), 404: err('Quiz not found') } } },
+    '/games/pin/{pin}': { get: { tags: ['Games'], summary: 'Public lobby info for a PIN', parameters: [{ name: 'pin', in: 'path', required: true, schema: { type: 'string', pattern: '^\\d{6}$' } }], responses: { 200: { description: '{ pin, status, quizTitle, playerCount }' }, 404: err('No active game with this PIN') } } },
+    '/games/{id}/results': { get: { tags: ['Games'], summary: 'Leaderboard and per-question statistics (host / admin)', security: sec, parameters: [idParam], responses: { 200: { description: 'Results' }, 403: err('Not the host'), 404: err('Not found') } } },
+    '/games/{id}/export.csv': { get: { tags: ['Games'], summary: 'Results as CSV (host / admin)', security: sec, parameters: [idParam], responses: { 200: { description: 'text/csv attachment' }, 403: err('Not the host') } } },
+    '/me/history': { get: { tags: ['Games'], summary: 'Games I hosted or played, with totals', security: sec, responses: { 200: { description: '{ items[], totals }' }, 401: err('Unauthorized') } } },
+    '/admin/security-log': { get: { tags: ['Admin'], summary: 'Persistent log of suspicious events (moderator+)', security: sec, parameters: [...paging, { name: 'event', in: 'query', schema: { type: 'string' } }], responses: { 200: { description: 'Page of events' }, 403: err('Forbidden') } } },
+    '/admin/security-events': { get: { tags: ['Admin'], summary: 'Distinct event types (moderator+)', security: sec, responses: { 200: { description: 'Event names' } } } },
     '/auth/register': {
       post: {
         tags: ['Auth'], summary: 'Register a new user (role is always "user")',

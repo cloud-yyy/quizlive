@@ -5,3 +5,4 @@ services:
     environment:
       RATE_LIMIT_MAX: "100000"
       RATE_LIMIT_AUTH_MAX: "5000"
+      GAME_TIME_SCALE: "0.4"   # 5 s questions last 2 s, so timeout scenarios stay fast

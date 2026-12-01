@@ -1,15 +1,27 @@
 # QuizLive — платформа для проведения викторин и квизов в реальном времени
 
 Курсовой проект по дисциплине «Интернет-технологии и веб-программирование» (БГУИР, дистанционная форма).
+Ведущий запускает игру, участники заходят по PIN-коду с телефона и отвечают на вопросы одновременно, с таймером; таблица лидеров обновляется в реальном времени.
 
-Ветка `ipr22` — ИПР №2 «Деплой и мониторинг приложения»: CI/CD на GitHub Actions, автодеплой на собственный VPS (Docker Compose, nginx, HTTPS), мониторинг uptime (Uptime Kuma), сбор логов (Grafana Loki), сбор ошибок (GlitchTip), эндпоинты `/health` и `/metrics`, страница метрик, уведомления в Telegram.
+Работающее приложение: https://quizlive.cloudyyy.tech
 
-Ветка `kr22` — контрольная работа №2 «Интеграция и оптимизация»: React-клиент (Vite) к REST API из КР №1 — библиотека квизов с поиском и фильтрами, страница квиза, форма создания и редактирования с редактором вопросов; React Router, состояния загрузки, ошибки и пустого списка. Оптимизации: debounce поиска, разделение бандла по маршрутам (`React.lazy` + `Suspense`), кэширование запросов (TanStack Query), оптимистичное удаление вопроса — см. `docs/OPTIMIZATIONS.md`. Работающее приложение: https://quizlive.cloudyyy.tech.
+## Возможности
 
-## Запуск (Docker)
+- **Аккаунты и безопасность**: регистрация/вход (JWT + refresh-токен в httpOnly cookie), роли `user` / `moderator` / `admin`, блокировка после неудачных входов, журнал подозрительных действий.
+- **Конструктор квизов**: квизы, вопросы трёх типов (один ответ, несколько ответов, верно/неверно), категории, сложность, публикация, поиск и фильтры.
+- **Игра в реальном времени** (Socket.IO): комнаты по PIN, лобби, серверный таймер, очки за скорость, лидерборд, переподключение игрока, исключение игроков.
+- **Результаты и аналитика**: итоговая таблица, статистика по вопросам, история игр, экспорт CSV.
+- **Администрирование**: пользователи (роль, блокировка, удаление), модерация квизов, журнал безопасности.
+- **Эксплуатация**: `/health`, `/metrics`, `/status`, CI/CD (GitHub Actions) с автодеплоем на VPS, мониторинг uptime (Uptime Kuma), логи (Grafana Loki), ошибки (GlitchTip), уведомления в Telegram.
+
+## Стек
+
+Node.js 22 · Express 5 · Sequelize · PostgreSQL 16 · Socket.IO · React 19 + Vite · React Router · TanStack Query · Jest + supertest · Playwright · Docker Compose · nginx.
+
+## Быстрый старт (Docker)
 
 ```bash
-cp .env.example .env        # при необходимости поправьте секреты
+cp .env.example .env              # при необходимости поправьте секреты
 docker compose up -d --build
 ```
 
@@ -22,26 +34,30 @@ docker compose up -d --build
 
 Администратор создаётся автоматически из `ADMIN_EMAIL` / `ADMIN_PASSWORD` (по умолчанию `admin@quizlive.local` / `Admin#12345`).
 
-## Локальная разработка и тесты
+Как сыграть: войдите (или зарегистрируйтесь) → откройте опубликованный квиз → «▶ Запустить игру» → покажите PIN участникам → они открывают `/join`, вводят PIN и никнейм.
+
+Демо-данные (пользователи и квизы): `node scripts/seed-demo.mjs` при запущенном стеке.
+
+## Разработка
 
 ```bash
 docker compose up -d db
-cd server && npm install
-npm run dev                  # API на :4000
-npm test                     # Jest + supertest (база quizlive_test)
+cd server && npm install && npm run dev      # API на :4000
+cd client && npm install && npm run dev      # http://localhost:5173 (API проксируется на :4000)
 ```
 
-## Клиент (локально)
+## Тесты
 
 ```bash
-cd client && npm install && npm run dev   # http://localhost:5173, API проксируется на :4000
-```
+# API: Jest + supertest на отдельной базе quizlive_test (нужен запущенный db)
+docker compose up -d db && cd server && npm test
 
-## E2E-тесты (Playwright, Chrome)
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build   # лимиты подняты, чтобы тесты не упирались в rate limiting
+# E2E: Playwright в Google Chrome против полного стека (лимиты запросов подняты, таймеры ускорены)
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
 cd e2e && npm install && npx playwright test
+
+# Коллекция Postman (Newman)
+npx newman run docs/postman/quizlive.postman_collection.json
 ```
 
 ## Продакшен
@@ -61,11 +77,33 @@ cd e2e && npm install && npx playwright test
 
 ## Документация
 
-- `docs/API.md` — описание эндпоинтов и мер безопасности
-- `docs/OPTIMIZATIONS.md` — оптимизации клиента (КР №2) и как их проверить
-- `docs/DEPLOY_AND_MONITORING.md` — CI/CD, деплой на VPS, мониторинг, GlitchTip, Loki, Telegram
-- `docs/postman/quizlive.postman_collection.json` — коллекция Postman (`node docs/postman/build-collection.js` пересобирает)
+| Файл | Содержание |
+|---|---|
+| `docs/ARCHITECTURE.md` | архитектура, модель данных, поток игры |
+| `docs/API.md`, Swagger `/docs` | REST API, роли, меры безопасности |
+| `docs/REALTIME.md` | протокол Socket.IO и правила подсчёта очков |
+| `docs/OPTIMIZATIONS.md` | оптимизации клиента (КР №2) и как их проверить |
+| `docs/DEPLOY_AND_MONITORING.md` | CI/CD, деплой на VPS, Uptime Kuma, GlitchTip, Loki, Telegram |
+| `docs/postman/` | коллекция Postman (`node docs/postman/build-collection.js` пересобирает) |
 
-## Ветки
+## Структура
 
-`ipr21` → `kr21` → `ipr22` → `kr22` → `main` (каждая ветка продолжает предыдущую).
+```
+server/   Express + Sequelize + Socket.IO   (src/{routes,controllers,middleware,models,game,docs})
+client/   React + Vite                      (src/{pages,components,hooks,api,context})
+e2e/      Playwright-тесты
+docs/     документация и Postman
+deploy/   продакшен: nginx, мониторинг, скрипты деплоя
+scripts/  демо-данные
+db/       init-скрипт (тестовая БД)
+```
+
+## Ветки (работы по дисциплине)
+
+| Ветка | Работа | Что внутри |
+|---|---|---|
+| `ipr21` | ИПР 1 — безопасный REST API | auth, роли, меры защиты, CRUD квизов |
+| `kr21` | КР 1 — серверная разработка | вопросы/варианты, поиск и фильтры, статистика, Swagger |
+| `ipr22` | ИПР 2 — деплой и мониторинг | CI/CD, автодеплой на VPS, `/health` `/metrics`, Uptime Kuma, GlitchTip, Loki |
+| `kr22` | КР 2 — интеграция и оптимизация | клиент: список/детали/редактор, Router, 4 оптимизации |
+| `main` | курсовая работа | всё вместе + игра в реальном времени, результаты, профиль, админка |

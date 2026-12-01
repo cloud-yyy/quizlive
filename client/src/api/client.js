@@ -94,3 +94,32 @@ export const questionApi = {
   update: (id, body) => http.put(`/questions/${id}`, body).then((r) => r.data.question),
   remove: (id) => http.delete(`/questions/${id}`),
 }
+
+export const gameApi = {
+  create: (quizId) => http.post('/games', { quizId }).then((r) => r.data.game),
+  pinInfo: (pin) => http.get(`/games/pin/${pin}`).then((r) => r.data),
+  results: (id) => http.get(`/games/${id}/results`).then((r) => r.data),
+  history: () => http.get('/me/history').then((r) => r.data),
+  /** Downloads the CSV through axios so the Authorization header is sent. */
+  async downloadCsv(id) {
+    const res = await http.get(`/games/${id}/export.csv`, { responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `quizlive-game-${id}.csv`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  },
+}
+
+export const adminApi = {
+  users: (params) => http.get('/users', { params }).then((r) => r.data),
+  setRole: (id, role) => http.patch(`/users/${id}/role`, { role }).then((r) => r.data.user),
+  setBlocked: (id, isBlocked) => http.patch(`/users/${id}/block`, { isBlocked }).then((r) => r.data.user),
+  removeUser: (id) => http.delete(`/users/${id}`),
+  moderate: (id, status) => http.patch(`/quizzes/${id}/moderation`, { status }).then((r) => r.data.quiz),
+  securityLog: (params) => http.get('/admin/security-log', { params }).then((r) => r.data),
+  securityEvents: () => http.get('/admin/security-events').then((r) => r.data.items),
+}

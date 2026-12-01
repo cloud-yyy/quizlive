@@ -11,7 +11,8 @@ export default function Home() {
         <h1>Викторины в реальном времени</h1>
         <p>Создавайте квизы, запускайте игру по PIN-коду и смотрите, как таблица лидеров обновляется на глазах.</p>
         <div className="hero-actions">
-          <Link to="/quizzes" className="btn btn-primary btn-lg">Открыть библиотеку</Link>
+          <Link to="/join" className="btn btn-primary btn-lg">Войти по PIN</Link>
+          <Link to="/quizzes" className="btn btn-ghost btn-lg">Открыть библиотеку</Link>
         </div>
       </section>
       {stats && (
