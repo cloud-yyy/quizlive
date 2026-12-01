@@ -55,6 +55,9 @@ app.use('/auth', require('./routes/auth'));
 app.use('/users', require('./routes/users'));
 app.use('/quizzes', require('./routes/quizzes'));
 app.use('/questions', require('./routes/questions'));
+app.use('/games', require('./routes/games'));
+app.use('/me', require('./routes/me'));
+app.use('/admin', require('./routes/admin'));
 
 app.use(notFoundHandler);
 app.use(errorHandler);

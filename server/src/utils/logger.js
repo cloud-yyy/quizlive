@@ -62,8 +62,28 @@ const securityLogger = build('security');
  * Logs a suspicious / security-relevant event (failed login, forbidden access,
  * mass assignment attempt, token reuse ...) with request context.
  */
+function persist(entry) {
+  try {
+    // Lazy require: models depend on the logger indirectly.
+    // eslint-disable-next-line global-require
+    const { SecurityLog } = require('../models');
+    const { event, ip, userAgent, method, path: urlPath, userId, ...rest } = entry;
+    SecurityLog.create({
+      event,
+      ip: ip && String(ip).slice(0, 64),
+      userAgent: userAgent && String(userAgent).slice(0, 300),
+      method,
+      path: urlPath && String(urlPath).slice(0, 300),
+      userId,
+      meta: rest,
+    }).catch(() => {});
+  } catch (e) {
+    /* logging must never break a request */
+  }
+}
+
 function security(event, req, meta = {}) {
-  securityLogger.warn(event, {
+  const entry = {
     event,
     ip: req && (req.ip || req.socket?.remoteAddress),
     userAgent: req && req.get && req.get('user-agent'),
@@ -71,7 +91,9 @@ function security(event, req, meta = {}) {
     path: req && req.originalUrl,
     userId: req && req.user ? req.user.id : undefined,
     ...meta,
-  });
+  };
+  persist(entry);
+  securityLogger.warn(event, entry);
 }
 
 module.exports = { logger, security };
