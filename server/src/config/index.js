@@ -42,6 +42,11 @@ module.exports = {
     email: env.ADMIN_EMAIL,
     password: env.ADMIN_PASSWORD,
   },
+  game: {
+    // Multiplies every game timer (tests use 0.1 to run 10x faster).
+    timeScale: Number(env.GAME_TIME_SCALE) || 1,
+    maxPlayers: Number(env.GAME_MAX_PLAYERS) || 200,
+  },
   logDir: env.LOG_DIR || 'logs',
   bodyLimit: env.BODY_LIMIT || '100kb',
 };

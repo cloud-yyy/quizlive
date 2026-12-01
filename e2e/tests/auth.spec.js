@@ -18,9 +18,9 @@ test.describe('Authentication (UI)', () => {
     await expect(page.getByTestId('current-user')).toHaveText(nick);
 
     await page.getByRole('button', { name: 'Выйти' }).click();
-    await expect(page.getByRole('link', { name: 'Войти' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('link', { name: 'Войти' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
   });
 
   test('shows server-side validation errors', async ({ page }) => {

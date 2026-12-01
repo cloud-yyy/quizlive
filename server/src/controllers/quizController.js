@@ -66,9 +66,12 @@ async function list(req, res) {
   const { page, limit, q, category, difficulty, status, mine, sort } = req.valid.query;
   const and = [];
 
-  const visible = [{ status: 'published', isPublic: true }];
-  if (req.user) visible.push(isStaff(req.user) ? {} : { ownerId: req.user.id });
-  and.push({ [Op.or]: visible });
+  // Staff sees every quiz; everybody else sees published public quizzes plus their own.
+  if (!isStaff(req.user)) {
+    const visible = [{ status: 'published', isPublic: true }];
+    if (req.user) visible.push({ ownerId: req.user.id });
+    and.push({ [Op.or]: visible });
+  }
 
   if (mine) {
     if (!req.user) throw forbidden('Sign in to see your quizzes');

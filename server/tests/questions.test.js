@@ -171,6 +171,17 @@ describe('Search, filters, sorting and statistics (KR1 additional endpoints)', (
     expect(titles(res)).toEqual(['My draft about javascript']);
   });
 
+  it('staff can list hidden quizzes and drafts of other users', async () => {
+    const mod = await actor('moderator');
+    const hide = (await request(app).get('/quizzes?title=x')).status; // unknown query -> 400
+    expect(hide).toBe(400);
+    const res = await request(app).get('/quizzes?status=draft').set('Authorization', mod.bearer);
+    expect(res.status).toBe(200);
+    expect(titles(res)).toContain('My draft about javascript');
+    const asOther = await actor();
+    expect(titles(await request(app).get('/quizzes?status=draft').set('Authorization', asOther.bearer))).not.toContain('My draft about javascript');
+  });
+
   it('GET /quizzes/stats aggregates the published library', async () => {
     const res = await request(app).get('/quizzes/stats');
     expect(res.status).toBe(200);

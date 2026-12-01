@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { errorMessage } from '../api/client'
+import { errorMessage, gameApi } from '../api/client'
 import { ErrorState, Spinner } from '../components/Feedback'
 import { DIFFICULTY, QUESTION_TYPE as TYPE, STATUS } from '../constants'
 import { useAuth } from '../context/AuthContext'
@@ -11,6 +12,8 @@ export default function QuizDetail() {
   const navigate = useNavigate()
   const { data: quiz, isPending, isError, error, refetch } = useQuiz(id)
   const { remove } = useQuizMutations()
+  const [launching, setLaunching] = useState(false)
+  const [launchError, setLaunchError] = useState('')
 
   if (isPending) return <Spinner />
   if (isError) {
@@ -19,6 +22,18 @@ export default function QuizDetail() {
   }
 
   const canManage = user && (user.id === quiz.ownerId || user.role === 'admin')
+
+  const onLaunch = async () => {
+    setLaunching(true)
+    setLaunchError('')
+    try {
+      const game = await gameApi.create(quiz.id)
+      navigate(`/host/${game.id}`)
+    } catch (err) {
+      setLaunchError(errorMessage(err))
+      setLaunching(false)
+    }
+  }
 
   const onDelete = async () => {
     if (!window.confirm(`Удалить квиз «${quiz.title}»? Это действие нельзя отменить.`)) return
@@ -39,6 +54,9 @@ export default function QuizDetail() {
           </div>
         </div>
         <div className="actions">
+          {user && quiz.status === 'published' && (
+            <button className="btn btn-primary" onClick={onLaunch} disabled={launching}>▶ Запустить игру</button>
+          )}
           {canManage && <Link className="btn btn-ghost" to={`/quizzes/${quiz.id}/edit`}>Редактировать</Link>}
           {canManage && (
             <button className="btn btn-danger" onClick={onDelete} disabled={remove.isPending}>Удалить</button>
@@ -47,6 +65,7 @@ export default function QuizDetail() {
       </div>
       <p className="lead">{quiz.description || 'Описание не указано.'}</p>
       <p className="muted">Автор: {quiz.owner?.nickname} · Вопросов: {quiz.questions.length}</p>
+      {launchError && <p className="form-error" role="alert">{launchError}</p>}
       {remove.isError && <p className="form-error" role="alert">{errorMessage(remove.error)}</p>}
 
       <h2 className="section-title">Вопросы</h2>

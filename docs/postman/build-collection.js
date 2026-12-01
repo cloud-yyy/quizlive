@@ -37,6 +37,8 @@ const collection = {
     { key: 'quizId', value: '' },
     { key: 'userId', value: '' },
     { key: 'questionId', value: '' },
+    { key: 'gameId', value: '' },
+    { key: 'pin', value: '' },
   ],
   item: [
     { name: '00 Health', item: [req('GET /health', 'GET', '/health', { tests: [status(200)] })] },
@@ -79,6 +81,24 @@ const collection = {
         req('Moderate as admin', 'PATCH', '/quizzes/{{quizId}}/moderation', { auth: '{{adminToken}}', body: { status: 'hidden' }, tests: [status(200)] }),
         req('Hidden quiz is not public (404)', 'GET', '/quizzes/{{quizId}}', { tests: [status(404)] }),
         req('Delete quiz', 'DELETE', '/quizzes/{{quizId}}', { auth: bearer, tests: [status(204)] }),
+      ],
+    },
+    {
+      name: '02b Games (REST part; live play is Socket.IO, see docs/REALTIME.md)',
+      item: [
+        req('Create quiz for a game', 'POST', '/quizzes', { auth: bearer, body: { title: 'Game quiz' }, tests: [status(201), save('quizId', 'pm.response.json().quiz.id')] }),
+        req('Add question', 'POST', '/quizzes/{{quizId}}/questions', { auth: bearer, body: { text: 'Pick the even number', options: [{ text: '2', isCorrect: true }, { text: '3' }] }, tests: [status(201)] }),
+        req('Create game without publishing (owner may host own quiz)', 'POST', '/games', { auth: bearer, body: { quizId: '{{quizId}}' }, tests: [status(201), save('gameId', 'pm.response.json().game.id'), save('pin', 'pm.response.json().game.pin')] }),
+        req('Create game – no token (401)', 'POST', '/games', { body: { quizId: 1 }, tests: [status(401)] }),
+        req('Lobby info by PIN (public)', 'GET', '/games/pin/{{pin}}', { tests: [status(200)] }),
+        req('PIN not found (404)', 'GET', '/games/pin/000000', { tests: [status(404)] }),
+        req('Results of my game', 'GET', '/games/{{gameId}}/results', { auth: bearer, tests: [status(200)] }),
+        req('Results as admin', 'GET', '/games/{{gameId}}/results', { auth: '{{adminToken}}', tests: [status(200)] }),
+        req('CSV export', 'GET', '/games/{{gameId}}/export.csv', { auth: bearer, tests: [status(200)] }),
+        req('My history', 'GET', '/me/history', { auth: bearer, tests: [status(200)] }),
+        req('Security log as user (403)', 'GET', '/admin/security-log', { auth: bearer, tests: [status(403)] }),
+        req('Security log as admin', 'GET', '/admin/security-log', { auth: '{{adminToken}}', tests: [status(200)] }),
+        req('Metrics', 'GET', '/metrics', { tests: [status(200)] }),
       ],
     },
     {
